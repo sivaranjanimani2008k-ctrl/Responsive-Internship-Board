@@ -3,7 +3,7 @@ const fs = require("fs");
 const path = require("path");
 
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 
 const dataPath = path.join(__dirname, "data", "internships.json");
 const applicationsPath = path.join(__dirname, "data", "applications.json");

@@ -1,0 +1,132 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Find and apply for internship opportunities.">
+  <title>InternHub | Find Your Internship</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <header class="header">
+    <a class="logo" href="#" aria-label="InternHub home">Intern<span>Hub.</span></a>
+    <a class="header-link" href="#internships">Explore internships</a>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-content">
+        <p class="eyebrow">YOUR CAREER STARTS HERE</p>
+        <h1>Find the internship<br>that <span>moves you forward.</span></h1>
+        <p class="hero-description">
+          Explore opportunities, build your skills, and take the first step
+          towards your dream career.
+        </p>
+        <a class="primary-button" href="#internships">Explore opportunities</a>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="art-circle">✦</div>
+        <div class="art-card">
+          <span>🚀</span>
+          <strong>Your next opportunity</strong>
+          <small>Starts with one application.</small>
+        </div>
+      </div>
+    </section>
+
+    <section class="internship-section" id="internships">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">OPPORTUNITIES</p>
+          <h2>Explore internships</h2>
+          <p class="muted">Find a role that matches your interests.</p>
+        </div>
+        <span id="resultCount" class="result-count" aria-live="polite">Loading...</span>
+      </div>
+
+      <div class="filters">
+        <div class="search-box">
+          <label for="searchInput">Search internships</label>
+          <input id="searchInput" type="search"
+            placeholder="Search by role, skill or location">
+        </div>
+
+        <div>
+          <label for="domainFilter">Domain</label>
+          <select id="domainFilter">
+            <option value="">All domains</option>
+            <option value="Full Stack Development">Full Stack Development</option>
+            <option value="UI/UX">UI/UX</option>
+            <option value="Data Analytics">Data Analytics</option>
+            <option value="Cyber Security">Cyber Security</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="modeFilter">Work mode</label>
+          <select id="modeFilter">
+            <option value="">All modes</option>
+            <option value="Remote">Remote</option>
+            <option value="Hybrid">Hybrid</option>
+            <option value="On-site">On-site</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="statusMessage" class="status-message" role="status"
+        aria-live="polite">Loading internships...</div>
+
+      <div id="internshipList" class="internship-grid"></div>
+    </section>
+
+    <section class="why-section">
+      <p class="eyebrow">WHY INTERNHUB?</p>
+      <h2>Your journey, your opportunity.</h2>
+      <div class="benefits">
+        <article><span>🎯</span><h3>Find your fit</h3><p>Discover roles that match your skills.</p></article>
+        <article><span>🌱</span><h3>Grow your skills</h3><p>Explore opportunities to learn and improve.</p></article>
+        <article><span>💼</span><h3>Take the next step</h3><p>Apply and move towards your career goals.</p></article>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <a class="logo" href="#">Intern<span>Hub.</span></a>
+    <p>Built to help you find your next opportunity.</p>
+  </footer>
+
+  <dialog id="applicationDialog" aria-labelledby="dialogTitle">
+    <div class="dialog-header">
+      <div>
+        <p class="eyebrow">TAKE THE NEXT STEP</p>
+        <h2 id="dialogTitle">Apply for internship</h2>
+      </div>
+      <button type="button" id="closeDialog" class="close-button"
+        aria-label="Close application form">×</button>
+    </div>
+
+    <p id="selectedInternship" class="muted"></p>
+
+    <form id="applicationForm">
+      <input type="hidden" id="internshipId">
+
+      <label for="applicantName">Full name</label>
+      <input id="applicantName" name="name" type="text"
+        autocomplete="name" required maxlength="80">
+
+      <label for="applicantEmail">Email address</label>
+      <input id="applicantEmail" name="email" type="email"
+        autocomplete="email" required maxlength="120">
+
+      <p id="formMessage" class="form-message" role="status"
+        aria-live="polite"></p>
+
+      <button class="primary-button submit-button" type="submit">
+        Submit application
+      </button>
+    </form>
+  </dialog>
+</body>
+</html>

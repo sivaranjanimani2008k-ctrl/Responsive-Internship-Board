@@ -565,3 +565,57 @@ dialog::backdrop {
     text-align: center;
   }
 }
+/* Task 4: API integration states */
+
+.status-message p {
+  margin-bottom: 10px;
+}
+
+.status-message .apply-button {
+  margin-top: 5px;
+}
+
+.form-message {
+  min-height: 20px;
+  overflow-wrap: anywhere;
+}
+
+#applicationForm button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.apply-button:disabled,
+.primary-button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.internship-card {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+#applicationForm input {
+  min-width: 0;
+}
+
+@media (max-width: 360px) {
+  .internship-card {
+    padding: 16px;
+  }
+
+  .card-bottom {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .apply-button {
+    width: 100%;
+  }
+
+  dialog {
+    padding: 20px;
+  }
+}

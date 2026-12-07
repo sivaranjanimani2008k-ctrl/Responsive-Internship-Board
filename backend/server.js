@@ -1,14 +1,43 @@
-
 require("dotenv").config();
 
 const express = require("express");
 const cors = require("cors");
+const helmet = require("helmet");
+const rateLimit = require("express-rate-limit");
 const db = require("./database");
 
 const app = express();
 
+// Security middleware
+app.use(helmet());
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: "10kb" }));
+
+// General API rate limit
+const apiLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 100,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  message: {
+    success: false,
+    error: "Too many requests. Please try again later."
+  }
+});
+
+app.use("/api", apiLimiter);
+
+// Stricter limit for applications
+const applicationLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  message: {
+    success: false,
+    error: "Too many applications. Please try again later."
+  }
+});
 
 function formatInternship(row) {
   return {
@@ -18,6 +47,10 @@ function formatInternship(row) {
 }
 
 function validateInternship(data) {
+  if (!data || typeof data !== "object" || Array.isArray(data)) {
+    return "Invalid request data";
+  }
+
   const required = ["title", "company", "domain", "mode", "location"];
 
   for (const field of required) {
@@ -44,6 +77,7 @@ function validateInternship(data) {
 app.get("/api/internships", (req, res) => {
   const page = Math.max(1, parseInt(req.query.page) || 1);
   const limit = Math.min(50, Math.max(1, parseInt(req.query.limit) || 10));
+
   const total = db.prepare(
     "SELECT COUNT(*) AS count FROM internships"
   ).get().count;
@@ -102,7 +136,7 @@ app.post("/api/internships", (req, res) => {
     data.location.trim(),
     JSON.stringify(data.skills || []),
     data.openings || 1,
-    data.description || ""
+    typeof data.description === "string" ? data.description.trim() : ""
   );
 
   const row = db.prepare(
@@ -161,7 +195,7 @@ app.put("/api/internships/:id", (req, res) => {
     data.location.trim(),
     JSON.stringify(data.skills || []),
     data.openings || 1,
-    data.description || "",
+    typeof data.description === "string" ? data.description.trim() : "",
     req.params.id
   );
 
@@ -195,11 +229,107 @@ app.delete("/api/internships/:id", (req, res) => {
   });
 });
 
+// SUBMIT internship application
+app.post("/api/applications", applicationLimiter, (req, res) => {
+  const { internshipId, applicantName, applicantEmail } = req.body || {};
+
+  // Server-side validation
+  if (!Number.isInteger(internshipId) || internshipId < 1) {
+    return res.status(400).json({
+      success: false,
+      error: "A valid internship ID is required"
+    });
+  }
+
+  if (
+    typeof applicantName !== "string" ||
+    applicantName.trim().length < 2 ||
+    applicantName.trim().length > 80
+  ) {
+    return res.status(400).json({
+      success: false,
+      error: "Name must contain between 2 and 80 characters"
+    });
+  }
+
+  if (
+    typeof applicantEmail !== "string" ||
+    applicantEmail.length > 254 ||
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(applicantEmail.trim())
+  ) {
+    return res.status(400).json({
+      success: false,
+      error: "Please enter a valid email address"
+    });
+  }
+
+  // Check that the internship exists
+  const internship = db.prepare(
+    "SELECT id FROM internships WHERE id = ?"
+  ).get(internshipId);
+
+  if (!internship) {
+    return res.status(404).json({
+      success: false,
+      error: "Internship not found"
+    });
+  }
+
+  try {
+    const result = db.prepare(`
+      INSERT INTO applications
+      (internship_id, applicant_name, applicant_email)
+      VALUES (?, ?, ?)
+    `).run(
+      internshipId,
+      applicantName.trim(),
+      applicantEmail.trim().toLowerCase()
+    );
+
+    res.status(201).json({
+      success: true,
+      message: "Application submitted successfully",
+      applicationId: result.lastInsertRowid
+    });
+  } catch (error) {
+    if (error.code === "SQLITE_CONSTRAINT_UNIQUE") {
+      return res.status(409).json({
+        success: false,
+        error: "You have already applied for this internship"
+      });
+    }
+
+    console.error("Application error:", error.message);
+
+    res.status(500).json({
+      success: false,
+      error: "Unable to submit application"
+    });
+  }
+});
+
 // Handle invalid routes
 app.use((req, res) => {
   res.status(404).json({
     success: false,
     error: "Route not found"
+  });
+});
+
+// Handle invalid JSON and other errors
+app.use((err, req, res, next) => {
+  if (err instanceof SyntaxError && err.status === 400 && "body" in err) {
+    return res.status(400).json({
+      success: false,
+      error: "Invalid JSON format"
+    });
+  }
+
+  console.error("Server error:", err.message);
+
+  res.status(500).json({
+    success: false,
+    error: "Internal server error"
   });
 });
 

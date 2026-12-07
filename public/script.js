@@ -1,5 +1,8 @@
 
 document.addEventListener("DOMContentLoaded", () => {
+  // Local backend address
+  const API_BASE_URL = "http://localhost:3000";
+
   const internshipList = document.getElementById("internshipList");
   const searchInput = document.getElementById("searchInput");
   const domainFilter = document.getElementById("domainFilter");
@@ -13,6 +16,12 @@ document.addEventListener("DOMContentLoaded", () => {
   const selectedInternship = document.getElementById("selectedInternship");
   const formMessage = document.getElementById("formMessage");
 
+  const nameInput = document.getElementById("applicantName");
+  const emailInput = document.getElementById("applicantEmail");
+  const submitButton = applicationForm.querySelector(
+    'button[type="submit"]'
+  );
+
   let internships = [];
 
   const icons = {
@@ -22,45 +31,51 @@ document.addEventListener("DOMContentLoaded", () => {
     "Cyber Security": "🔐"
   };
 
+  // Load internships from backend API
   async function loadInternships() {
     statusMessage.textContent = "Loading internships...";
     resultCount.textContent = "Loading...";
     internshipList.replaceChildren();
 
+    const retryButton = document.createElement("button");
+    retryButton.type = "button";
+    retryButton.className = "apply-button";
+    retryButton.textContent = "Try again";
+    retryButton.addEventListener("click", loadInternships);
+
     try {
-      const response = await fetch("/api/internships");
+      const response = await fetch(
+        `${API_BASE_URL}/api/internships?page=1&limit=50`
+      );
+
+      const result = await response.json();
 
       if (!response.ok) {
-        throw new Error("Server error. Please try again.");
+        throw new Error(result.error || "Unable to load internships.");
       }
 
-      const data = await response.json();
-
-      if (!data || !Array.isArray(data.internships)) {
-        throw new Error("Invalid internship data.");
+      if (!result.success || !Array.isArray(result.data)) {
+        throw new Error("Invalid internship data received.");
       }
 
-      internships = data.internships;
+      internships = result.data;
       renderInternships();
 
     } catch (error) {
       console.error("Internship loading error:", error);
 
       resultCount.textContent = "Unavailable";
-      statusMessage.textContent =
-        "Unable to load internships. Please try again.";
+      statusMessage.replaceChildren();
 
-      const retryButton = document.createElement("button");
-      retryButton.type = "button";
-      retryButton.className = "apply-button";
-      retryButton.textContent = "Try again";
-      retryButton.addEventListener("click", loadInternships);
+      const message = document.createElement("p");
+      message.textContent =
+        "Unable to load internships. Check the server and try again.";
 
-      statusMessage.appendChild(document.createTextNode(" "));
-      statusMessage.appendChild(retryButton);
+      statusMessage.append(message, retryButton);
     }
   }
 
+  // Display filtered internships
   function renderInternships() {
     const search = searchInput.value.trim().toLowerCase();
     const domain = domainFilter.value.trim().toLowerCase();
@@ -73,6 +88,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const searchableText = [
         internship.title,
+        internship.company,
         internship.domain,
         internship.location,
         ...skills
@@ -148,6 +164,10 @@ document.addEventListener("DOMContentLoaded", () => {
       const title = document.createElement("h3");
       title.textContent = internship.title;
 
+      const company = document.createElement("p");
+      company.className = "muted";
+      company.textContent = internship.company;
+
       const domainText = document.createElement("p");
       domainText.className = "card-domain";
       domainText.textContent = internship.domain;
@@ -192,6 +212,7 @@ document.addEventListener("DOMContentLoaded", () => {
       card.append(
         top,
         title,
+        company,
         domainText,
         location,
         skillsContainer,
@@ -202,6 +223,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  // Open application form
   function openApplication(internship) {
     applicationForm.reset();
 
@@ -213,10 +235,10 @@ document.addEventListener("DOMContentLoaded", () => {
     formMessage.textContent = "";
 
     dialog.showModal();
-
-    document.getElementById("applicantName").focus();
+    nameInput.focus();
   }
 
+  // Close application dialog
   document.getElementById("closeDialog").addEventListener("click", () => {
     dialog.close();
   });
@@ -227,59 +249,66 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
+  // Search and filters
   searchInput.addEventListener("input", renderInternships);
   domainFilter.addEventListener("change", renderInternships);
   modeFilter.addEventListener("change", renderInternships);
 
+  // Submit application to backend
   applicationForm.addEventListener("submit", async event => {
     event.preventDefault();
 
-    const name = document
-      .getElementById("applicantName")
-      .value.trim();
+    const applicantName = nameInput.value.trim();
+    const applicantEmail = emailInput.value.trim();
+    const internshipId = Number(internshipIdInput.value);
 
-    const email = document
-      .getElementById("applicantEmail")
-      .value.trim();
-
-    const internshipId = internshipIdInput.value;
-
-    if (!name || !email || !internshipId) {
-      formMessage.textContent = "Please complete all fields.";
+    // Client-side validation
+    if (applicantName.length < 2 || applicantName.length > 80) {
+      formMessage.textContent =
+        "Name must contain between 2 and 80 characters.";
       return;
     }
 
-    const submitButton = applicationForm.querySelector(
-      'button[type="submit"]'
-    );
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(applicantEmail)) {
+      formMessage.textContent = "Please enter a valid email address.";
+      return;
+    }
+
+    if (!Number.isInteger(internshipId) || internshipId < 1) {
+      formMessage.textContent = "Please select a valid internship.";
+      return;
+    }
 
     submitButton.disabled = true;
     submitButton.textContent = "Submitting...";
     formMessage.textContent = "";
 
     try {
-      const response = await fetch("/api/applications", {
+      const response = await fetch(`${API_BASE_URL}/api/applications`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
-          name,
-          email,
-          internshipId
+          internshipId,
+          applicantName,
+          applicantEmail
         })
       });
 
       const result = await response.json();
 
       if (!response.ok) {
-        throw new Error(result.message || "Application failed.");
+        throw new Error(result.error || "Application submission failed.");
       }
 
-      formMessage.textContent = result.message;
+      formMessage.textContent =
+        result.message || "Application submitted successfully!";
+
       applicationForm.reset();
 
     } catch (error) {
+      console.error("Application error:", error);
       formMessage.textContent = error.message;
 
     } finally {
@@ -288,5 +317,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
+  // Initial API request
   loadInternships();
 });

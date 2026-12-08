@@ -1,3 +1,4 @@
+
 require("dotenv").config();
 
 const express = require("express");
@@ -39,6 +40,7 @@ const applicationLimiter = rateLimit({
   }
 });
 
+// Internship response formatter
 function formatInternship(row) {
   return {
     ...row,
@@ -46,6 +48,7 @@ function formatInternship(row) {
   };
 }
 
+// Internship validation
 function validateInternship(data) {
   if (!data || typeof data !== "object" || Array.isArray(data)) {
     return "Invalid request data";
@@ -72,6 +75,31 @@ function validateInternship(data) {
 
   return null;
 }
+
+// Health check endpoint
+app.get("/api/health", (req, res) => {
+  try {
+    db.prepare("SELECT 1").get();
+
+    res.status(200).json({
+      success: true,
+      status: "healthy",
+      message: "Internship API and database are running",
+      timestamp: new Date().toISOString()
+    });
+  } catch (error) {
+    console.error(
+      `[${new Date().toISOString()}] Health check failed:`,
+      error.message
+    );
+
+    res.status(503).json({
+      success: false,
+      status: "unhealthy",
+      message: "Database connection failed"
+    });
+  }
+});
 
 // GET all internships with pagination
 app.get("/api/internships", (req, res) => {
@@ -111,7 +139,10 @@ app.get("/api/internships/:id", (req, res) => {
     });
   }
 
-  res.json({ success: true, data: formatInternship(row) });
+  res.json({
+    success: true,
+    data: formatInternship(row)
+  });
 });
 
 // CREATE internship
@@ -119,7 +150,10 @@ app.post("/api/internships", (req, res) => {
   const error = validateInternship(req.body);
 
   if (error) {
-    return res.status(400).json({ success: false, error });
+    return res.status(400).json({
+      success: false,
+      error
+    });
   }
 
   const data = req.body;
@@ -136,7 +170,9 @@ app.post("/api/internships", (req, res) => {
     data.location.trim(),
     JSON.stringify(data.skills || []),
     data.openings || 1,
-    typeof data.description === "string" ? data.description.trim() : ""
+    typeof data.description === "string"
+      ? data.description.trim()
+      : ""
   );
 
   const row = db.prepare(
@@ -179,7 +215,10 @@ app.put("/api/internships/:id", (req, res) => {
   const error = validateInternship(data);
 
   if (error) {
-    return res.status(400).json({ success: false, error });
+    return res.status(400).json({
+      success: false,
+      error
+    });
   }
 
   db.prepare(`
@@ -195,7 +234,9 @@ app.put("/api/internships/:id", (req, res) => {
     data.location.trim(),
     JSON.stringify(data.skills || []),
     data.openings || 1,
-    typeof data.description === "string" ? data.description.trim() : "",
+    typeof data.description === "string"
+      ? data.description.trim()
+      : "",
     req.params.id
   );
 
@@ -233,7 +274,6 @@ app.delete("/api/internships/:id", (req, res) => {
 app.post("/api/applications", applicationLimiter, (req, res) => {
   const { internshipId, applicantName, applicantEmail } = req.body || {};
 
-  // Server-side validation
   if (!Number.isInteger(internshipId) || internshipId < 1) {
     return res.status(400).json({
       success: false,
@@ -263,7 +303,6 @@ app.post("/api/applications", applicationLimiter, (req, res) => {
     });
   }
 
-  // Check that the internship exists
   const internship = db.prepare(
     "SELECT id FROM internships WHERE id = ?"
   ).get(internshipId);
@@ -299,7 +338,10 @@ app.post("/api/applications", applicationLimiter, (req, res) => {
       });
     }
 
-    console.error("Application error:", error.message);
+    console.error(
+      `[${new Date().toISOString()}] Application error:`,
+      error.message
+    );
 
     res.status(500).json({
       success: false,
@@ -325,7 +367,10 @@ app.use((err, req, res, next) => {
     });
   }
 
-  console.error("Server error:", err.message);
+  console.error(
+    `[${new Date().toISOString()}] Server error:`,
+    err.message
+  );
 
   res.status(500).json({
     success: false,
@@ -333,8 +378,13 @@ app.use((err, req, res, next) => {
   });
 });
 
+// Start server
 const PORT = process.env.PORT || 3000;
 
 app.listen(PORT, () => {
+  console.log(`[${new Date().toISOString()}] Server starting...`);
+  console.log(
+    `[${new Date().toISOString()}] Health endpoint: http://localhost:${PORT}/api/health`
+  );
   console.log(`Internship API running at http://localhost:${PORT}`);
 });

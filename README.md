@@ -1,4 +1,4 @@
-# Responsive Internship Board
+﻿# Responsive Internship Board
 
 ## Project Overview
 InternHub is a responsive internship listing and application management platform developed using HTML, CSS, JavaScript, Node.js, Express.js and SQLite.
@@ -26,13 +26,13 @@ This repository includes the frontend application, REST API backend, persistent 
 - Helmet, CORS and dotenv
 
 ## Project Structure
-- `public/` – Frontend files
-- `backend/` – REST API and SQLite database
-- `starter-material/` – Sample seed records and SQL schema
-- `docs/` – Testing report and security checklist
-- `data/` – Frontend sample data
+- `public/` â€“ Frontend files
+- `backend/` â€“ REST API and SQLite database
+- `starter-material/` â€“ Sample seed records and SQL schema
+- `docs/` â€“ Testing report and security checklist
+- `data/` â€“ Frontend sample data
 
-## Task 3 – REST API and Persistent Data
+## Task 3 â€“ REST API and Persistent Data
 The backend provides:
 - GET `/api/internships`
 - GET `/api/internships/:id`
@@ -64,7 +64,7 @@ npm start
 
 5. API URL: `http://localhost:3000/api/internships`
 
-## Task 4 – Secure Application Integration
+## Task 4 â€“ Secure Application Integration
 - Frontend integration with the REST API
 - Application submission endpoint
 - Client-side and server-side validation
@@ -84,4 +84,27 @@ See the `starter-material/` folder for sample internship records, SQL schema and
 Completed: Responsive Internship Board Task 02, REST API and Persistent Data Task 03, and Secure Application Integration Task 04.
 
 ## Important Note
-The backend is configured for local development. Production deployment and HTTPS configuration must be completed separately.s
+The backend is configured for local development. Production deployment and HTTPS configuration must be completed separately.
+## Task 5 – Production-Ready Capstone
+
+### Backend Improvements
+- Added `/api/health` endpoint to check API and database availability.
+- Added timestamped server startup logs.
+- Added clear error handling and JSON responses.
+
+### Verified Local Checks
+- Health endpoint returns a healthy status.
+- Internship listing API responds successfully.
+- Pagination endpoint responds successfully.
+- Invalid routes return a JSON 404 response.
+- Server startup logs display timestamps.
+
+### Remaining Before Production
+- Deploy the application using HTTPS.
+- Configure the production frontend API URL and CORS.
+- Complete accessibility, performance, security and regression checks.
+- Record and add the project walkthrough video link.
+
+### Project Status
+Task 5 backend health checks and local API checks completed. Production deployment and remaining quality checks are pending.
+

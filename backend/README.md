@@ -1,21 +1,32 @@
-# Internship Management REST API
+﻿# Internship Management REST API
 
 ## Project Overview
-This project is a REST API developed using Node.js and Express.js to manage internship records. It supports creating, viewing, updating and deleting internship information.
+A REST API built using Node.js, Express.js and SQLite to manage internship records and applications.
 
-## Technologies Used
-- Node.js
-- Express.js
-- SQLite
-- better-sqlite3
-- CORS
+## Technologies
+- Node.js and Express.js
+- SQLite and better-sqlite3
+- Helmet and CORS
+- express-rate-limit
 - dotenv
 
-## Database
-The project uses SQLite for persistent data storage.
+## Features
+- Complete internship CRUD operations
+- SQLite persistent data storage
+- Input validation
+- Pagination
+- Application submission
+- Duplicate application prevention
+- Security headers using Helmet
+- API rate limiting
+- Centralized error handling
+- Health monitoring endpoint
+- Timestamp-based server logging
 
-### Internship Data Model
-Each internship contains:
+## Database
+SQLite is used for persistent storage.
+
+Internship fields:
 - id
 - title
 - company
@@ -31,82 +42,68 @@ Each internship contains:
 
 | Method | Endpoint | Description |
 |---|---|---|
-| GET | /api/internships | Get all internships |
-| GET | /api/internships/:id | Get internship by ID |
-| POST | /api/internships | Create an internship |
-| PUT | /api/internships/:id | Update an internship |
-| DELETE | /api/internships/:id | Delete an internship |
+| GET | /api/health | Check API and database health |
+| GET | /api/internships | List internships |
+| GET | /api/internships/:id | Get internship |
+| POST | /api/internships | Create internship |
+| PUT | /api/internships/:id | Update internship |
+| DELETE | /api/internships/:id | Delete internship |
+| POST | /api/applications | Submit application |
 
 ## Pagination
-The API supports pagination using query parameters.
-
 Example:
-`GET /api/internships?page=1&limit=2`
+`GET /api/internships?page=1&limit=5`
 
-The response includes:
-- page
-- limit
-- total
-- totalPages
+The response includes page, limit, total and totalPages.
 
-## Validation and Error Handling
-The API validates required fields such as title, company, domain, mode, location, skills and openings.
+## Security
+- Helmet security headers
+- JSON request size limited to 10 KB
+- General API rate limit: 100 requests per 15 minutes
+- Application rate limit: 5 requests per 15 minutes
+- Parameterized SQL queries
+- Server-side input validation
+- Duplicate application protection
 
-It returns appropriate HTTP status codes:
-- 200 – Successful request
-- 201 – Record created
-- 400 – Invalid input
-- 404 – Record not found
+## Health Check
+Open:
+`http://localhost:3000/api/health`
 
-Example validation response:
+A healthy response confirms that the API and database are running.
 
-```json
-{
-  "success": false,
-  "error": "title is required"
-}
-```
+## Logging
+The server logs startup information and health-check and application errors with timestamps.
 
-## Sample API Response
-
-```json
-{
-  "success": true,
-  "data": [],
-  "pagination": {
-    "page": 1,
-    "limit": 10,
-    "total": 5,
-    "totalPages": 1
-  }
-}
-```
-
-## How to Run the Project
+## Run Locally
 
 1. Install Node.js.
-2. Open the backend folder in the terminal.
+2. Open a terminal in the backend folder.
 3. Install dependencies:
 
 `npm install`
 
-4. Start the API:
+4. Start the server:
 
 `npm start`
 
 5. Open:
 
-`http://localhost:3000/api/internships`
+`http://localhost:3000/api/health`
 
-## Testing
-The following operations were tested successfully:
-- Create internship
-- View all internships
-- View internship by ID
-- Update internship
-- Delete internship
-- Pagination
-- Input validation
+## Verified Tests
+The following checks were performed:
+- Health endpoint returned success: true and status: healthy.
+- Internship listing returned database records.
+- Pagination returned page, limit, total and totalPages.
+- Invalid route returned HTTP 404 with Route not found.
+- Server startup logs displayed timestamps.
 
-## Conclusion
-The Internship Management REST API provides CRUD operations, SQLite database persistence, pagination and input validation for managing internship records.
+## Production Readiness Notes
+- Configure HTTPS before production deployment.
+- Configure the production frontend API URL.
+- Review CORS allowed origins before deployment.
+- Test rate limits and frontend failure/retry behavior.
+- Perform accessibility, performance and regression testing.
+
+## Project Status
+Backend API and local health checks are working. Production deployment and remaining quality checks are pending.

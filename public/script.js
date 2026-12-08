@@ -1,7 +1,7 @@
-
+﻿
 document.addEventListener("DOMContentLoaded", () => {
   // Local backend address
-  const API_BASE_URL = "http://localhost:3000";
+  const API_BASE_URL = "https://responsive-internship-board-1-aj7d.onrender.com";
 
   const internshipList = document.getElementById("internshipList");
   const searchInput = document.getElementById("searchInput");
@@ -25,10 +25,10 @@ document.addEventListener("DOMContentLoaded", () => {
   let internships = [];
 
   const icons = {
-    "Full Stack Development": "💻",
-    "UI/UX": "🎨",
-    "Data Analytics": "📊",
-    "Cyber Security": "🔐"
+    "Full Stack Development": "ðŸ’»",
+    "UI/UX": "ðŸŽ¨",
+    "Data Analytics": "ðŸ“Š",
+    "Cyber Security": "ðŸ”"
   };
 
   // Load internships from backend API
@@ -152,7 +152,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const icon = document.createElement("div");
       icon.className = "card-icon";
-      icon.textContent = icons[internship.domain] || "💼";
+      icon.textContent = icons[internship.domain] || "ðŸ’¼";
       icon.setAttribute("aria-hidden", "true");
 
       const modeTag = document.createElement("span");
@@ -174,7 +174,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const location = document.createElement("p");
       location.className = "card-location";
-      location.textContent = `📍 ${internship.location}`;
+      location.textContent = `ðŸ“ ${internship.location}`;
 
       const skillsContainer = document.createElement("div");
       skillsContainer.className = "skills";
@@ -230,7 +230,7 @@ document.addEventListener("DOMContentLoaded", () => {
     internshipIdInput.value = internship.id;
 
     selectedInternship.textContent =
-      `${internship.title} • ${internship.domain}`;
+      `${internship.title} â€¢ ${internship.domain}`;
 
     formMessage.textContent = "";
 
@@ -320,3 +320,4 @@ document.addEventListener("DOMContentLoaded", () => {
   // Initial API request
   loadInternships();
 });
+
